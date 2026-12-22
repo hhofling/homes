@@ -132,6 +132,16 @@
               <button id="ai-add-ref" class="link-btn" title="Bilder som visar stil, material eller något du vill ha med">+ Lägg till</button>
             </div>
             <div id="ai-refs" class="refs"><span class="muted small">Valfritt: bilder som visar hur du vill att det ska se ut.</span></div>
+            <div id="claude-draw" class="claude-draw">
+              <h3>Claude Opus 5.6 ritar förslaget <span class="muted small">(ingen nyckel behövs)</span></h3>
+              <div id="claude-mode" class="seg">
+                <button type="button" data-mode="overlay" class="on" title="Claude ritar ändringen ovanpå din bild">Teckning på bilden</button>
+                <button type="button" data-mode="model" title="Claude ritar om hela bilden som en enkel modell med ändringen">Hela bilden som modell</button>
+              </div>
+              <button id="claude-go" class="primary ai-go claude-go">✨ Be AI ändra bilden</button>
+              <p id="claude-note" class="muted small"></p>
+            </div>
+            <h3 class="ai-sub">Eller som foto med Gemini eller ChatGPT <span class="muted small">(kräver nyckel)</span></h3>
             <label class="row">Antal förslag
               <select id="ai-count">
                 <option value="1">1</option>
@@ -139,7 +149,7 @@
                 <option value="3">3</option>
               </select>
             </label>
-            <button id="ai-go" class="primary ai-go">✨ Be AI ändra bilden</button>
+            <button id="ai-go" class="ai-go ai-go-ext">Gör ett foto med Gemini/ChatGPT</button>
             <div id="ai-status" class="ai-status" role="status" aria-live="polite"></div>
             <div class="ai-alt">
               <button id="ai-claude" class="link-btn" hidden>💬 Hjälp mig formulera (Claude)</button>

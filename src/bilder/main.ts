@@ -6,6 +6,7 @@ import { SketchEditor, TOOLS, type Tool } from './editor';
 import { collageLayout, placeInside, type Item, type Sketch } from './model';
 import { AiError, PROVIDERS, buildPrompt, editImage, hasKey, listModels, loadSettings, saveSettings, type Provider } from './ai';
 import { newId } from './db';
+import { buildDrawPrompt, composeSuggestion, extractSvg, type DrawMode } from './claudeDraw';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -497,7 +498,7 @@ function renderEditorPanels() {
   // AI-panelen
   const isEdit = !!ed.base;
   $('#ai-sketch-row').hidden = !isEdit || !ed.hasDrawings;
-  $('#ai-go').textContent = isEdit ? '✨ Be AI ändra bilden' : '✨ Be AI göra en bild av skissen';
+  if (!running) $('#ai-go').textContent = isEdit ? 'Gör ett foto med Gemini/ChatGPT' : 'Gör en bild av skissen med Gemini/ChatGPT';
   const st = loadSettings();
   $('#ai-provider').innerHTML = hasKey(st)
     ? `Använder ${esc(PROVIDERS[st.provider].name)} · <button class="link-btn" data-open-settings>Ändra</button>`
@@ -953,10 +954,108 @@ $('#man-result').addEventListener('click', () => {
   input.click();
 });
 
+// ---------- Claude ritar förslaget (bara i Claude-versionen) ----------
+let drawMode: DrawMode = 'overlay';
+const CLAUDE_MODEL = 'claude-opus-5-6';
+const modelName = (id?: string) =>
+  !id ? 'en annan Claude-modell' : id.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1').replace(/^./, (c) => c.toUpperCase());
+$('#claude-mode').addEventListener('click', (e) => {
+  const m = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]')?.dataset.mode as DrawMode | undefined;
+  if (!m) return;
+  drawMode = m;
+  document.querySelectorAll<HTMLElement>('#claude-mode [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+});
+
+function setupClaudeDraw(sample: any | null, canImages: boolean) {
+  const btn = $<HTMLButtonElement>('#claude-go');
+  const note = $('#claude-note');
+  if (!sample || !canImages) {
+    btn.disabled = true;
+    $('#claude-mode').hidden = true;
+    note.innerHTML = ARTIFACT_LINKS.bildbiblioteket
+      ? `Claude kan rita förslag som teckning eller modell utan någon nyckel, men bara i <a href="${ARTIFACT_LINKS.bildbiblioteket}" target="_blank" rel="noopener">Claude-versionen av Bildbiblioteket ↗</a>. Där loggar du in med ditt Claude-konto. Spara bilden här och lägg in den där.`
+      : 'Claude kan bara rita förslag i Claude-versionen av Bildbiblioteket.';
+    return;
+  }
+  note.textContent = 'Claude Opus 5.6 ritar ändringen som en färgad skiss eller modell, inte som ett foto. Det tar oftast 1–3 minuter och räknas mot din Claude-användning.';
+  let ctl: AbortController | null = null;
+  btn.addEventListener('click', async () => {
+    if (ctl) {
+      ctl.abort();
+      return;
+    }
+    const wish = $<HTMLTextAreaElement>('#ai-wish').value.trim();
+    if (!wish) {
+      setStatus('Skriv först vad du vill att Claude ska rita.', 'error');
+      $<HTMLTextAreaElement>('#ai-wish').focus();
+      return;
+    }
+    ctl = new AbortController();
+    const signal = ctl.signal;
+    const mode = drawMode;
+    btn.textContent = 'Avbryt';
+    const started = Date.now();
+    let phase = 'Claude tittar på bilden och tänker';
+    const tick = window.setInterval(() => {
+      const s = Math.round((Date.now() - started) / 1000);
+      setStatus(`<span class="spinner"></span> ${phase}… ${s} s <span class="muted">(tar oftast 1–3 minuter)</span>`, 'busy');
+    }, 500);
+    try {
+      const isEdit = !!ed.base;
+      const sendSketch = isEdit && ed.hasDrawings && $<HTMLInputElement>('#ai-send-sketch').checked;
+      const small = ed.render(isEdit ? 'clean' : 'all', 1024);
+      const imgs: Blob[] = [await canvasToBlob(small, 'image/jpeg', 0.9)];
+      if (sendSketch) imgs.push(await canvasToBlob(ed.render('all', 1024), 'image/jpeg', 0.9));
+      for (const id of refs) {
+        const b = byId(id);
+        if (b) imgs.push(await canvasToBlob(await scaledCanvas(b.blob, 768), 'image/jpeg', 0.85));
+      }
+      const prompt = buildDrawPrompt({ wish, width: small.width, height: small.height, mode, hasSketch: sendSketch, refCount: imgs.length - 1 - (sendSketch ? 1 : 0), fromScratch: !isEdit });
+      const lim = await sample.limits?.().catch(() => null);
+      const tier = lim?.modelTiers?.includes('complex') ? 'complex' : 'default';
+      const res = await sample(prompt, {
+        images: imgs.slice(0, lim?.images?.maxCount ?? imgs.length),
+        // Henrik vill att bilderna ändras med Claude Opus 5.6; går den inte används bästa tillgängliga modell
+        model: CLAUDE_MODEL,
+        effort: 'high',
+        modelTier: tier,
+        cache: false,
+        signal,
+        onText: () => (phase = 'Claude ritar'),
+      });
+      const { svg, description } = extractSvg(res.text ?? '', small.width, small.height);
+      const full = await composeSuggestion(ed.render(isEdit ? 'clean' : 'all', 2400), svg, mode);
+      const base = await baseForResults();
+      const b = await addImage(await canvasToBlob(full, 'image/jpeg', 0.92), {
+        name: `${base?.name ?? sketchName} – Claude ${new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}`,
+        album: base?.album ?? '',
+        source: 'ai',
+        parentId: base?.id,
+        prompt: description ? `${wish} → ${description}` : wish,
+      });
+      images.push(b);
+      const usedOther = res.modelApplied !== CLAUDE_MODEL;
+      const who = usedOther ? ` Opus 5.6 gick inte att använda just nu, så ${esc(modelName(res.modelApplied))} ritade i stället.` : ' Ritat av Claude Opus 5.6.';
+      setStatus(`Klart! Claudes förslag finns nedan och är sparat i biblioteket.${who}${description ? ` <span class="muted">${esc(description)}</span>` : ''}`, 'ok');
+      renderEditorPanels();
+    } catch (err: any) {
+      if (signal.aborted || err?.code === 'cancelled') setStatus('Avbrutet.');
+      else if (err?.code === 'not_granted') setStatus('Claude fick inte användas. Du kan tillåta det under artefaktens behörigheter.', 'error');
+      else if (err?.code === 'rate_limited') setStatus('Du har använt Claude mycket just nu. Vänta en stund och försök igen.', 'error');
+      else setStatus(esc(err?.message || String(err)), 'error');
+    } finally {
+      window.clearInterval(tick);
+      ctl = null;
+      btn.textContent = '✨ Be AI ändra bilden';
+    }
+  });
+}
+
 // ---------- Claude hjälper till att formulera (bara i Claude-versionen) ----------
 async function setupClaude() {
-  if (!inArtifact()) return;
-  const sample = await (window as any).claude.use('sample').catch(() => null);
+  const sample = inArtifact() ? await (window as any).claude.use('sample').catch(() => null) : null;
+  const lim = sample ? await sample.limits?.().catch(() => null) : null;
+  setupClaudeDraw(sample, !!lim?.images);
   if (!sample) return;
   const btn = $<HTMLButtonElement>('#ai-claude');
   btn.hidden = false;

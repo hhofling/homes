@@ -708,3 +708,34 @@ button.confirm {
 .toast a {
   color: #9cc7ff;
 }
+.claude-draw {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px 4px;
+  margin: 10px 0;
+  background: var(--bg);
+}
+.claude-draw h3 {
+  margin-top: 2px;
+}
+.claude-draw .seg button {
+  white-space: normal;
+  font-size: 12.5px;
+}
+.ai-go.claude-go {
+  background: #c46a2f !important;
+  border-color: #c46a2f !important;
+}
+.ai-go.claude-go:hover:not(:disabled) {
+  background: #a85a27 !important;
+}
+.ai-go.ai-go-ext {
+  background: var(--control) !important;
+  border-color: #7b3fa8 !important;
+  color: #7b3fa8;
+  font-size: 14px;
+  padding: 8px;
+}
+.ai-sub {
+  margin-top: 14px;
+}

@@ -78,3 +78,24 @@ describe('AI', () => {
     expect(q).not.toContain('Keep everything');
   });
 });
+
+import { buildDrawPrompt, extractSvg } from '../src/bilder/claudeDraw';
+describe('Claude ritar', () => {
+  it('plockar ut en säker SVG i rätt storlek och beskrivningen', () => {
+    const { svg, description } = extractSvg(
+      'Här är förslaget:\n<svg viewBox="0 0 800 600" width="10"><script>alert(1)</script><rect x="1" y="2" width="3" height="4" onclick="x()"/><image href="https://x"/></svg>\nBeskrivning: Inglasad veranda i vitt trä.',
+      800,
+      600,
+    );
+    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(svg).toContain('width="800" height="600"');
+    expect(svg).not.toMatch(/script|onclick|<image/);
+    expect(description).toBe('Inglasad veranda i vitt trä.');
+    expect(() => extractSvg('ingen teckning', 1, 1)).toThrow();
+  });
+  it('ber om teckning i bildens koordinater', () => {
+    const p = buildDrawPrompt({ wish: 'Veranda', width: 1024, height: 768, mode: 'overlay', hasSketch: true, refCount: 0 });
+    expect(p).toContain('viewBox="0 0 1024 768"');
+    expect(p).toContain('transparent');
+  });
+});
