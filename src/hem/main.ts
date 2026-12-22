@@ -85,6 +85,7 @@ linkTool($<HTMLAnchorElement>('#link-planritaren'), 'planritaren');
 linkTool($<HTMLAnchorElement>('#link-tomt'), 'tomtplaneraren');
 linkTool($<HTMLAnchorElement>('#link-bygg'), 'byggplaneraren');
 linkTool($<HTMLAnchorElement>('#link-bilder'), 'bildbiblioteket');
+linkTool($<HTMLAnchorElement>('#link-studio'), 'studio');
 
 // ---- Håll siffrorna aktuella när något ändras i de andra verktygen ----
 const watched = new Set<string>([...Object.values(KEYS)]);

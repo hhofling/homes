@@ -69,6 +69,19 @@ En fjärde sida (`hem.html`) som håller ihop allt – navet för dina hemprojek
 
 De andra verktygen kan öppnas med en viss ritning, tomt eller kalkyl via adressen: `index.html?plan=…&visa=3d`, `tomt.html?tomt=…`, `byggprojekt.html?projekt=…&vy=quotes`. Allt sparas i webbläsaren och kan sparas/öppnas som fil (`.hem.json`, med kopplade ritningar, tomter och kalkyler).
 
+## 3D-studion
+
+En egen sida (`studio.html`) för att bygga i 3D och göra animerad film:
+
+- **Objekt** – 16 grundformer, *Rita en form* (puffig, utskuren eller svarvad), 3D-penna och *Forma som lera* (dra ut, tryck in, släta till, måla). Gruppera former till egna objekt.
+- **Figurer** – människor, robot, monster, rymdvarelse, trollkarl och djur med utseende, färdiga rörelser och leder som går att ställa in för hand. Saker kan sättas fast i handen.
+- **Miljöer** – 11 platser, tid på dygnet, väder och dimma. Rita kullar, sjöar, vägar och murar och strö ut träd och blommor.
+- **Rörelse** – tidslinje med inspelning av lägen, ritade vägar att gå, färdiga rörelser (snurra, studsa …) och kamerarörelser.
+- **Effekter** – eld, rök, explosion, fyrverkeri, trolldamm, konfetti m.m.
+- **Spara** – film (MP4 eller WebM beroende på webbläsare), bild, 3D-modell (`.glb`) och egen fil (`.3d.json`). Sparas automatiskt i webbläsaren.
+
+Koden finns i `src/studio/`: `anim.ts` (allt räknas ut ur tiden), `view.ts` (3D-ytan), `figure.ts` (figurer och rörelser), `fx.ts`, `environ.ts`, `props.ts`, `shapes.ts`, `timeline.ts`, `panel.ts`, `library.ts`, `export.ts`. Exempel öppnas med `?exempel=eld`, `disco` eller `rymd`.
+
 ## Exempel
 
 - **Högbovägen 333, Sandviken** – fritidshus vid Lillsjön ritat efter mäklarens planritning i försäljningsannonsen (2023): bottenvåning med uterum och övervåning i Planritaren, samt tomten med huvudbyggnad, gäststuga, gästhus, garage/bod och brygga i Tomtplaneraren. Måtten och placeringen på tomten är uppskattade. Öppna via *Öppna ett exempel…* / *Exempel…*, eller med `?exempel=hogbovagen333` i adressen. Koden finns i `src/exempel/hogbovagen333.ts`.

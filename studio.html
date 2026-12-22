@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D-studion</title>
+    <meta name="claude:search" content="3D-studion är ett enkelt 3D-modelleringsprogram på svenska. Man ritar och formar objekt, väljer figurer och miljöer, ger dem rörelser på en tidslinje, lägger till effekter som eld, regn och fyrverkeri och sparar resultatet som film. Liknar en förenklad Blender eller ett animationsprogram för nybörjare." />
+    <meta name="description" content="3D-studion – rita objekt, figurer och miljöer i 3D, få dem att röra sig, lägg till effekter och spara som film." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c2452d'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11zM7 11l9 5 9-5M16 16v10' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <body class="studio">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#c2452d"/><path d="M16 6l9 5v10l-9 5-9-5V11zM7 11l9 5 9-5M16 16v10" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <span>3D-studion</span>
+      </div>
+      <select id="doc-select" class="site-select" aria-label="Välj film"></select>
+      <input id="doc-name" class="plan-name" type="text" aria-label="Filmens namn" />
+      <div class="top-actions">
+        <button id="btn-undo" title="Ångra (Ctrl+Z)">↶ Ångra</button>
+        <button id="btn-redo" title="Gör om (Ctrl+Shift+Z)">↷ Gör om</button>
+        <span class="sep"></span>
+        <button id="btn-new" title="Börja på en ny, tom film">+ Ny</button>
+        <select id="example-select" aria-label="Öppna ett exempel"><option value="">Exempel…</option></select>
+        <button id="btn-delete" title="Ta bort den här filmen">Ta bort</button>
+        <span class="sep"></span>
+        <button id="btn-open" title="Öppna en sparad film (.3d.json)">Öppna fil…</button>
+        <button id="btn-save" title="Spara filmen som fil som går att öppna och ändra i igen">Spara fil</button>
+        <button id="btn-image" title="Spara vyn som bild">Bild</button>
+        <button id="btn-export" class="primary" title="Spara som film eller 3D-modell">Spara som film…</button>
+        <span class="sep"></span>
+        <a id="link-hem" class="tool-link hem-link" href="./hem.html" title="Hemprojekt">Hemprojekt ↗</a>
+        <a id="link-planritaren" class="tool-link" href="./index.html" title="Planritaren">Planritaren ↗</a>
+        <a id="link-tomt" class="tool-link tomt-link" href="./tomt.html" title="Tomtplaneraren">Tomt i 3D ↗</a>
+      </div>
+      <input id="file-input" type="file" accept=".json,application/json" hidden />
+    </header>
+
+    <div class="app">
+      <aside class="panel left">
+        <nav class="tabs" id="tabs" aria-label="Lägg till"></nav>
+        <div id="library" class="library"></div>
+      </aside>
+
+      <main class="canvas-wrap view-wrap" id="stage-wrap">
+        <div id="view" class="view"><canvas id="canvas" tabindex="0" aria-label="3D-scenen"></canvas></div>
+        <div class="viewbar" id="modes">
+          <button data-mode="translate" title="Flytta (1)">Flytta</button>
+          <button data-mode="rotate" title="Vrid (2)">Vrid</button>
+          <button data-mode="scale" title="Ändra storlek (3)">Storlek</button>
+        </div>
+        <div class="toolbar-note" id="tool-note" hidden></div>
+        <div class="zoom">
+          <button id="zoom-fit" title="Visa det markerade, eller hela scenen (F)">⤢</button>
+        </div>
+        <div class="cinema-bar" id="cinema-bar"><button id="cinema-close">Stäng (Esc)</button></div>
+        <div id="busy" class="busy" hidden></div>
+      </main>
+
+      <aside class="panel right"><div id="props"></div></aside>
+
+      <section class="timeline" id="timeline" aria-label="Tidslinje"></section>
+    </div>
+
+    <dialog id="draw-dialog" class="dialog wide"></dialog>
+    <dialog id="export-dialog" class="dialog"></dialog>
+    <dialog id="confirm-dialog" class="dialog"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/studio/main.ts"></script>
+  </body>
+</html>

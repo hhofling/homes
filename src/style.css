@@ -802,3 +802,15 @@ button.bilder-btn {
 .tool-link.hem-link {
   color: #6b46a3;
 }
+
+.tool-link.studio-link {
+  color: #c2452d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tool-link.studio-link {
+    color: #f08a72;
+  }
+}
+:root[data-theme='dark'] .tool-link.studio-link {
+  color: #f08a72;
+}

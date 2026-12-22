@@ -36,6 +36,7 @@ export const ARTIFACT_LINKS = {
   tomtplaneraren: 'https://claude.ai/artifact/MbcjYyQs1HRKN22enBCZuv',
   bildbiblioteket: 'https://claude.ai/artifact/6MDuU8Jv5q2ZpYQutw9YHv',
   hemprojekt: 'https://claude.ai/artifact/ESoS57WZfTar5Vx9mUiCWJ',
+  studio: 'https://claude.ai/artifact/7aNq9L7k9ZSZXdWYtiWfE5',
 };
 
 /** Sidan för varje verktyg på webbplatsen. */
@@ -45,6 +46,7 @@ export const TOOL_PAGES = {
   tomtplaneraren: './tomt.html',
   hemprojekt: './hem.html',
   bildbiblioteket: './bilder.html',
+  studio: './studio.html',
 } as const;
 
 /** Namn som visas när något skickas mellan verktygen. */
@@ -54,6 +56,7 @@ export const TOOL_NAMES: Record<string, string> = {
   tomtplaneraren: 'Tomtplaneraren',
   hemprojekt: 'Hemprojekt',
   bildbiblioteket: 'Bildbiblioteket',
+  studio: '3D-studion',
 };
 
 // ----- Skicka data mellan verktygen (samma webbläsare) -----

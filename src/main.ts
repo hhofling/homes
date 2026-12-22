@@ -174,4 +174,5 @@ if (showParam === '3d') void open3D();
 
 // Spara innan sidan stängs
 linkTool(document.querySelector<HTMLAnchorElement>('#link-hem'), 'hemprojekt');
+linkTool(document.querySelector<HTMLAnchorElement>('#link-studio'), 'studio');
 window.addEventListener('beforeunload', () => store.save());

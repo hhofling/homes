@@ -325,6 +325,7 @@ for (const [id, tool] of [
 linkTool($<HTMLAnchorElement>('#link-bilder'), 'bildbiblioteket');
 
 linkTool($<HTMLAnchorElement>('#link-hem'), 'hemprojekt');
+linkTool($<HTMLAnchorElement>('#link-studio'), 'studio');
 renderTop();
 window.addEventListener('beforeunload', () => store.save());
 
